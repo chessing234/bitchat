@@ -107,6 +107,15 @@ struct BLESourceRouteFailureCacheTests {
         #expect(attempts(&cache, at: t0.addingTimeInterval(76)))
     }
 
+    @Test func pruneKeepsPendingSendsNewerThanTheSnapshot() {
+        var cache = BLESourceRouteFailureCache(config: config)
+        let snapshot = Date(timeIntervalSince1970: 1_000)
+        cache.noteRoutedSend(to: recipient, now: snapshot.addingTimeInterval(0.001))
+        cache.prune(now: snapshot)
+        // The entry survived the earlier snapshot, so the window still elapses.
+        #expect(!attempts(&cache, at: snapshot.addingTimeInterval(11)))
+    }
+
     @Test func pruneKeepsEntriesThatStillMatter() {
         var cache = BLESourceRouteFailureCache(config: config)
         let t0 = Date()
