@@ -105,9 +105,8 @@ struct BLESourceRouteFailureCache {
         let pendingRetention = config.confirmationWindowSeconds + config.suppressionSeconds
         states = states.filter { _, state in
             if let until = state.suppressedUntil, now < until { return true }
-            // `now` is captured on bleQueue before this runs on messageQueue.
-            // A send that landed in between is newer than the snapshot and is
-            // still inside its confirmation window.
+            // A snapshot taken before this send was recorded is older than
+            // the pending stamp. That send is still inside its window.
             if let pending = state.pendingSince, pending > now { return true }
             if let pending = state.pendingSince,
                now.timeIntervalSince(pending) <= pendingRetention {
